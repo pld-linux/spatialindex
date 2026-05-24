@@ -2,7 +2,7 @@ Summary:	Spatial Index Library
 Summary(pl.UTF-8):	Biblioteka Spatial Index
 Name:		spatialindex
 Version:	1.8.5
-Release:	1
+Release:	2
 License:	MIT
 Group:		Libraries
 Source0:	http://download.osgeo.org/libspatialindex/%{name}-src-%{version}.tar.bz2
