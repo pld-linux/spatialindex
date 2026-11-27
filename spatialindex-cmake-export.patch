@@ -1,0 +1,12 @@
+# export() FILE must stay in the build tree; an absolute CMAKE_INSTALL_LIBDIR (as set by %cmake) makes it write into /usr/lib64
+--- spatialindex-src-2.1.0/src/CMakeLists.txt
++++ spatialindex-src-2.1.0/src/CMakeLists.txt
+@@ -269,7 +269,7 @@
+     NAMESPACE
+         libspatialindex::
+     FILE
+-        "${CMAKE_INSTALL_LIBDIR}/libspatialindexTargets.cmake")
++        "${CMAKE_CURRENT_BINARY_DIR}/libspatialindexTargets.cmake")
+ 
+ install(
+     EXPORT

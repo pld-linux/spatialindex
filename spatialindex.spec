@@ -1,14 +1,20 @@
+#
+# Conditional build:
+%bcond_without	tests	# build without tests
+
 Summary:	Spatial Index Library
 Summary(pl.UTF-8):	Biblioteka Spatial Index
 Name:		spatialindex
-Version:	1.8.5
-Release:	2
+Version:	2.1.0
+Release:	1
 License:	MIT
 Group:		Libraries
-Source0:	http://download.osgeo.org/libspatialindex/%{name}-src-%{version}.tar.bz2
-# Source0-md5:	3303c47fd85aa17e64ef52ebec212762
-#Patch0:		%{name}-mvtree.patch
+Source0:	https://github.com/libspatialindex/libspatialindex/releases/download/%{version}/%{name}-src-%{version}.tar.bz2
+# Source0-md5:	f2514875cf5fdcbc91f37b6a09342e83
+Patch0:		%{name}-cmake-export.patch
 URL:		https://libspatialindex.github.io/
+BuildRequires:	cmake >= 3.13
+BuildRequires:	libstdc++-devel
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
 
 %description
@@ -49,20 +55,33 @@ Statyczna wersja biblioteki Spatial Index.
 
 %prep
 %setup -q -n %{name}-src-%{version}
-#%%patch0 -p0
+%patch -P0 -p1
 
 %build
-%configure
-%{__make} \
-	LDFLAGS="-lm"
+%cmake -B build-static \
+	-DBUILD_SHARED_LIBS=OFF \
+	-DBUILD_TESTING=OFF
+
+%{__make} -C build-static
+
+%cmake -B build \
+	-DBUILD_SHARED_LIBS=ON \
+	-DBUILD_TESTING=%{?with_tests:ON}%{!?with_tests:OFF}
+
+%{__make} -C build
+
+%if %{with tests}
+%{__make} -C build test
+%endif
 
 %install
 rm -rf $RPM_BUILD_ROOT
 
-%{__make} install \
+%{__make} -C build-static install \
 	DESTDIR=$RPM_BUILD_ROOT
 
-%{__rm} $RPM_BUILD_ROOT%{_libdir}/lib%{name}*.la
+%{__make} -C build install \
+	DESTDIR=$RPM_BUILD_ROOT
 
 %clean
 rm -rf $RPM_BUILD_ROOT
@@ -72,16 +91,21 @@ rm -rf $RPM_BUILD_ROOT
 
 %files
 %defattr(644,root,root,755)
-%doc AUTHORS ChangeLog README
-%attr(755,root,root) %{_libdir}/lib%{name}*.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/lib%{name}*.4
+%doc AUTHORS ChangeLog NEWS
+%{_libdir}/libspatialindex.so.*.*.*
+%ghost %{_libdir}/libspatialindex.so.8
+%{_libdir}/libspatialindex_c.so.*.*.*
+%ghost %{_libdir}/libspatialindex_c.so.8
 
 %files devel
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/lib%{name}*.so
+%{_libdir}/libspatialindex.so
+%{_libdir}/libspatialindex_c.so
 %{_includedir}/spatialindex
-%{_pkgconfigdir}/lib%{name}.pc
+%{_pkgconfigdir}/libspatialindex.pc
+%{_libdir}/cmake/libspatialindex
 
 %files static
 %defattr(644,root,root,755)
-%{_libdir}/lib%{name}*.a
+%{_libdir}/libspatialindex.a
+%{_libdir}/libspatialindex_c.a
